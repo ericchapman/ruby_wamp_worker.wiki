@@ -1,5 +1,5 @@
 The **Proxy** classes are intended to abstract the Redis communication into
-types of actors who perform specific actions.  The actor types are *dispatchers*,
+types of actors who perform specific actions.  The types of actors are *dispatchers*,
 *requestors*, and *backgrounders* and are defined as follows
 
  - Dispatcher - A *dispatcher* is the object executing inside the **Runner** thread(s)
@@ -16,20 +16,10 @@ types of actors who perform specific actions.  The actor types are *dispatchers*
  - Backgrounder - A *backgrounder* is a handler that has been pushed to Sidekiq
    for processing
 
-## Runner Operation
+The proxies use a custom **Queue** class that provides push/pop operations using
+Redis.
 
-The **Runner** spawns a side thread that will literally watch Redis for requests from
-*requestors* and *backgrounders*.  To minimize the access to Redis, it uses the "brpop"
-method which will block until a value is added to the Redis list(s) being watched.
-Upon receiving a value, the thread will place it in a Ruby **Queue** object which is
-designed to allow information to be passed between threads.
-
-While the main **Runner** thread is executing, it will check the **Queue** on each tick
-of the Event Machine to see if there is a command(s) to process and process them
-accordingly.
-
-Note that the main **Runner** thread will also increment a "tick" counter every second
-which signals to the *requestors* if the worker is running in the event of a timeout.
+The following workflows are defined between the different proxies.
 
 ## Command/Response Workflow
 
@@ -49,3 +39,32 @@ the *dispatcher*.  The flow is as follows
 
 Note that if the request times out, a RuntimeError is triggered signaling whether
 the timeout was because the response didn't return OR the worker is not running.
+
+## Dispatcher/Backgrounder Workflow
+  
+This workflow is used by a *dispatcher* to execute a "topic" or "procedure"
+handler on a background thread.  This is used by a "BackgroundHandler" to 
+push a handler to Sidekiq and get the response from the background job.  
+This frees up the Event Machine to process other incoming requests.  The flow 
+is as follows
+
+ - *dispatcher* pushes the task to the background sidekiq worker providing 
+   the "handle" it will respond on
+ - *backgrounder* performs the operation
+ - *backgrounder* performs a "push" with response back to the *dispatcher*
+ - *dispatcher* performs a "pop" and sends the response (if it is a call) back
+   to the caller
+
+## Requestor/Dispatcher Ticker Workflow
+
+This workflow is used to sense when a worker is no longer running.  The 
+flow is as follows
+
+ - *dispatcher* periodically increments the ticker
+ - *requestor* does the following when performing a pop
+   - stores the value of the ticker
+   - blocks waiting for a "pop"
+   - if the pop comes back "nil", it means we timed out
+     - if the value of the ticker is that same as at the start, then the worker
+       is not running
+     - else the response was never returned
