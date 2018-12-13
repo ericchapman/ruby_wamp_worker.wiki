@@ -68,12 +68,12 @@ Wamp::Worker.configure :runner2 do
   connection uri: 'ws://127.0.0.1:8080/ws', realm: 'realm2'
 end
 
-Thread.new :runner1 do
-  Wamp::Worker.run
+Thread.new do
+  Wamp::Worker.run :runner1
 end
 
-Thread.new :runner2 do
-  Wamp::Worker.run
+Thread.new do
+  Wamp::Worker.run :runner2
 end
 ```
 
