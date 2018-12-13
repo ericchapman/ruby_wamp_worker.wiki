@@ -2,8 +2,6 @@ The **Runner** class encapsulates all of the responsibilities of the worker into
 class that can be instantiated and executed in numerous environments including
 custom scripts or even a Ruby on Rails application.
 
-## Operation
-
 A simple *runner* can be created with the following code
 
 ```ruby
@@ -33,7 +31,7 @@ accordingly.
 Note that the main **Runner** thread will also increment a "tick" counter every second
 which signals to the *requestors* if the worker is running in the event of a timeout.
 
-### Starting in a Custom Script
+## Starting in a Custom Script
 
 To start the runner in a custom script, do the following
 
@@ -77,7 +75,7 @@ Thread.new do
 end
 ```
 
-### Starting from Command Line
+## Starting from Command Line
 
 The Wamp::Worker GEM includes the script "bin/wamp-worker"
 that is intended to encapsulate the *runner*.  It has the following options
@@ -92,7 +90,7 @@ To start the runner from the command line, do the following
 
     $ wamp-worker -r "<path to require file>" -l info
 
-#### Ruby on Rails
+### Ruby on Rails
 
 To start the runner in a Ruby on Rails environment, create a config file
 
