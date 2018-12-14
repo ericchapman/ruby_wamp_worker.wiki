@@ -1,6 +1,16 @@
 The Ruby **Wamp::Worker** provides a way to integrate WAMP into larger 
-applications including Ruby on Rails.  For more information, please 
-read the following chapters.
+applications including Ruby on Rails.
+
+This GEM uses the following other libraries
+
+ - [wamp_client](https://github.com/ericchapman/ruby_wamp_client)
+   to connect to a WAMP router
+ - [redis](https://github.com/redis/redis-rb)
+   to handle messages between the different applications
+ - [sidekiq](https://github.com/mperham/sidekiq)
+   optionally to push registrations and subscriptions to the background
+
+For more information, please see the following chapters.
 
  - [Runner](https://github.com/ericchapman/ruby_wamp_worker/wiki/Runner) - encapsulates running the worker(s)
  - [Configuration](https://github.com/ericchapman/ruby_wamp_worker/wiki/Configuration) - supports configuring the worker(s)
