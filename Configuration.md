@@ -45,3 +45,26 @@ end
 when the *name* is omitted, ":default" will be used.  Note that the 
 ```Wamp::Worker.run``` method supports passing a name as does the
 ```bin/wamp-worker``` script.
+
+## Registrations and Subscriptions
+
+Registrations and subscriptions can either be done in the **Wamp::Worker::Handler** class
+(see [Handlers](https://github.com/ericchapman/ruby_wamp_worker/wiki/Handlers)) or in 
+the *configure* call.  See below
+
+``` ruby
+Wamp::Worker.configure do
+  connection uri: 'ws://127.0.0.1:8080/ws', realm: 'realm1'
+
+  register "com.example.add", MyHandler, :add 
+  register "com.example.subtract", MyHandler, :subtract
+  subscribe "com.example.listener", MyHandler, :listener
+end
+```
+
+The register and subscribe methods have the following function prototypes
+
+``` ruby
+def register(procedure, klass, method, **options)
+def subscribe(topic, klass, method, **options)
+```
